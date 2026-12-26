@@ -1,0 +1,21 @@
+services:
+  tp2-postgres:
+    image: postgres:16
+    container_name: marinewatch-tp2-postgres
+    environment:
+      POSTGRES_DB: tp2_lab
+      POSTGRES_USER: tp2_user
+      POSTGRES_PASSWORD: tp2_local_only
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - tp2_postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [tp2-net]
+    restart: unless-stopped
+volumes:
+  tp2_postgres_data:
+    name: marinewatch_tp2_postgres_data
+networks:
+  tp2-net:
+    name: marinewatch-tp2-net

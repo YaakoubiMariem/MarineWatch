@@ -1,0 +1,80 @@
+{
+  "obis_rows": 538039,
+  "obis_unique_ids": 538039,
+  "obis_pages": 54,
+  "obis_response_bytes": 1082640124,
+  "obis_dataset_ids": 109,
+  "obis_review_datasets": 29,
+  "date_year_min": 2000,
+  "date_year_max": 2004,
+  "eventdate_intervals_start_before_2000": 24,
+  "eventdate_intervals_end_after_2004": 1,
+  "year_counts": {
+    "2003": 80976,
+    "2002": 85319,
+    "2001": 99815,
+    "2000": 143884,
+    "2004": 128045
+  },
+  "missing_fields": {
+    "scientificName": 0,
+    "license": 326441,
+    "depth": 157704,
+    "decimalLatitude": 0,
+    "decimalLongitude": 0,
+    "eventDate": 0,
+    "basisOfRecord": 0,
+    "dataset_id": 0
+  },
+  "noaa": [
+    {
+      "file": "42001h2000.txt.gz",
+      "bytes": 175393,
+      "rows": 8784,
+      "wtmp_missing": 72,
+      "wtmp_present": 8712,
+      "columns": "YYYY, MM, DD, hh, WD, WSPD, GST, WVHT, DPD, APD, MWD, BAR, ATMP, WTMP, DEWP, VIS, TIDE"
+    },
+    {
+      "file": "42001h2001.txt.gz",
+      "bytes": 176329,
+      "rows": 8760,
+      "wtmp_missing": 21,
+      "wtmp_present": 8739,
+      "columns": "YYYY, MM, DD, hh, WD, WSPD, GST, WVHT, DPD, APD, MWD, BAR, ATMP, WTMP, DEWP, VIS, TIDE"
+    },
+    {
+      "file": "42001h2002.txt.gz",
+      "bytes": 178348,
+      "rows": 8760,
+      "wtmp_missing": 28,
+      "wtmp_present": 8732,
+      "columns": "YYYY, MM, DD, hh, WD, WSPD, GST, WVHT, DPD, APD, MWD, BAR, ATMP, WTMP, DEWP, VIS, TIDE"
+    },
+    {
+      "file": "42001h2003.txt.gz",
+      "bytes": 167997,
+      "rows": 8736,
+      "wtmp_missing": 65,
+      "wtmp_present": 8671,
+      "columns": "YYYY, MM, DD, hh, WD, WSPD, GST, WVHT, DPD, APD, MWD, BAR, ATMP, WTMP, DEWP, VIS, TIDE"
+    },
+    {
+      "file": "42001h2004.txt.gz",
+      "bytes": 177206,
+      "rows": 8758,
+      "wtmp_missing": 11,
+      "wtmp_present": 8747,
+      "columns": "YYYY, MM, DD, hh, WD, WSPD, GST, WVHT, DPD, APD, MWD, BAR, ATMP, WTMP, DEWP, VIS, TIDE"
+    },
+    {
+      "file": "realtime/42001.txt",
+      "bytes": 613068,
+      "rows": 6520,
+      "wtmp_missing": 530,
+      "wtmp_present": 5990,
+      "columns": "YY, MM, DD, hh, mm, WDIR, WSPD, GST, WVHT, DPD, APD, MWD, PRES, ATMP, WTMP, DEWP, VIS, PTDY, TIDE"
+    }
+  ],
+  "acquired_bytes": 1084128465.0
+}

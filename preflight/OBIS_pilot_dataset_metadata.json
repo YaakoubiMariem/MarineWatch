@@ -1,0 +1,186 @@
+[
+  {
+    "dataset_id": "0c61d911-3b74-4ba0-97b5-eebf411843d6",
+    "title": "Florida Keys Reef Visual Census 2001",
+    "url": "https://ipt-obis.gbif.us/resource?r=floridakeysreefvisualcensus2001",
+    "citation": "South Florida Reef Visual Census; https://grunt.sefsc.noaa.gov/rvc_analysis20/samples/index",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "0ca901d4-bdc3-4136-8a66-6028f4c3ba40",
+    "title": "NOAA Southeast Fisheries Science Center (SEFSC) Fisheries Log Book System (FLS) Commercial Pelagic Logbook Data",
+    "url": "https://ipt-obis.gbif.us/resource?r=sefsc_logbook",
+    "citation": null,
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "36bca81c-6d77-4fd4-a981-65d494197fc5",
+    "title": "Coral Reef Evaluation and Monitoring Project Florida Keys 2001",
+    "url": "https://ipt-obis.gbif.us/resource?r=coralreefevaluationandmonitoringproject-2001",
+    "citation": "Porter J, Stossel M (2020). Coral Reef Evaluation and Monitoring Project Florida Keys 2001. United States Geological Survey. Sampling event dataset https://doi.org/10.15468/ky6rst",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "3fd5ba07-8a11-44af-abfa-475c6f4990e9",
+    "title": "BOEM Sperm Whale Seismic Study (SWSS) S-Tag sperm whale trackings 2002-2004",
+    "url": "http://ipt.env.duke.edu/resource?r=zd_904",
+    "citation": "Epperson, D. 2015. BOEM Sperm Whale Seismic Study (SWSS) S-Tag sperm whale trackings 2002-2004. Version 1.0.0. Dataset published in OBIS-SEAMAP. https://doi.org/10.82144/5775aa7d.",
+    "citation_id": "https://doi.org/10.82144/5775aa7d",
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License"
+  },
+  {
+    "dataset_id": "41a50544-957c-4193-8bbf-25a25f749e85",
+    "title": "EPA'S EMAP Database",
+    "url": "http://ipt.obis.org/nonode/resource?r=emap",
+    "citation": null,
+    "citation_id": null,
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License"
+  },
+  {
+    "dataset_id": "43b58971-4fda-4210-a6ef-654fe0ce226d",
+    "title": "National Benthic Inventory",
+    "url": "https://ipt-obis.gbif.us/resource?r=noaa_nbi",
+    "citation": "NOAA (2018): National Benthic Inventory. v1. GBIF Secretariat. Dataset/Occurrence. https://nccos-coastalscience-products-web-ipt.azurewebsites.net/",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "47edd06e-212a-4677-9abb-6384a0cac20a",
+    "title": "Atlantic and Gulf Rapid Reef Assessment - Benthic",
+    "url": "http://ipt.iobis.org/caribbeanobis/resource?r=agrra-benthic",
+    "citation": "Marks, K.W. 2007. “AGRRA Database, version (05/2007).” Available online",
+    "citation_id": null,
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License"
+  },
+  {
+    "dataset_id": "543a4476-6145-4f38-a84b-e8fe7a281bed",
+    "title": "Dry Tortugas Reef Visual Census 2004",
+    "url": "https://ipt-obis.gbif.us/resource?r=drytortugasreefvisualcensus2004",
+    "citation": "South Florida Reef Visual Census; https://grunt.sefsc.noaa.gov/rvc_analysis20/samples/index",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "5e3015f8-a398-46b5-adb1-518a8247aeb9",
+    "title": "Physical and biological data collected along the Texas, Louisiana, Mississippi, Alabama, and Florida Gulf coasts in the Gulf of Mexico as part of the Harmful Algal BloomS Observing System",
+    "url": "https://ipt-obis.gbif.us/resource?r=habsos",
+    "citation": " (2022): Physical and biological data collected along the Texas, Louisiana, Mississippi, Alabama, and Florida Gulf coasts in the Gulf of Mexico as part of the Harmful Algal BloomS Observing System. v1.5. United States Geological Survey. Dataset/Samplingevent. https://www1.usgs.gov/obis-usa/ipt/resource?r=habsos&amp;v=1.5",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "6823e1bd-2f45-4971-8b1f-8888b661885b",
+    "title": "The Deepwater Program: Northern Gulf of Mexico Continental Slope Habitat and Benthic Ecology - DgoMB: Meios",
+    "url": "https://ipt-obis.gbif.us/resource?r=dgomb_meio",
+    "citation": "Wolff G, Rowe G, Kennicutt M, Presley B, Bernhard J, Morse J, Montagna P, Nowlin W, Bryant W, Wade T (2023). The Deepwater Program: Northern Gulf of Mexico Continental Slope Habitat and Benthic Ecology - DgoMB: Meios. Version 1.4. United States Geological Survey. Samplingevent dataset. https://ipt-obis.gbif.us/resource?r=dgomb_meio&amp;v=1.4",
+    "citation_id": null,
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY 4.0) License"
+  },
+  {
+    "dataset_id": "69e2252e-a3a6-4518-90a8-dfd53e462adf",
+    "title": "BOEM Sperm Whale Seismic Study (SWSS) S-Tag Argos Telemetry",
+    "url": "http://ipt.env.duke.edu/resource?r=zd_810",
+    "citation": "Epperson, D. 2012. BOEM Sperm Whale Seismic Study (SWSS) S-Tag Argos Telemetry. Version 1.0.0. Dataset published in OBIS-SEAMAP. https://doi.org/10.82144/e7ae4779.",
+    "citation_id": "https://doi.org/10.82144/e7ae4779",
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License"
+  },
+  {
+    "dataset_id": "72f57b21-edca-48c8-a55e-b4fce78ac746",
+    "title": "Dry Tortugas Reef Visual Census 2000",
+    "url": "https://ipt-obis.gbif.us/resource?r=drytortugasreefvisualcensus2000",
+    "citation": "South Florida Reef Visual Census; https://grunt.sefsc.noaa.gov/rvc_analysis20/samples/index",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "7aee17f1-d6e8-4204-a4b2-eafdf89563cf",
+    "title": "NOAA Southeast Fishery Science Center (SEFSC) Commercial Pelagic Observer Program (POP) Data",
+    "url": "http://ipt.obis.org/nonode/resource?r=sefsc_pop",
+    "citation": "Southeast Fisheries Science Center, National Oceanic and Atmospheric Administration (year). NOAA Southeast Fishery Science Center (SEFSC) Commercial Pelagic Observer Program (POP) Data. Consulted on http://www.iobis.org on [date].",
+    "citation_id": null,
+    "intellectualrights": ""
+  },
+  {
+    "dataset_id": "7fe97cd7-1d94-475a-bbec-144fbee1efd8",
+    "title": "The Deepwater Program: Northern Gulf of Mexico Continental Slope Habitat and Benthic Ecology - DgoMB: Macrofauna",
+    "url": "https://ipt-obis.gbif.us/resource?r=dgomb_macrofauna",
+    "citation": "Wolff G, Rowe G, Kennicutt M, Presley B, Bernhard J, Morse J, Montagna P, Nowlin W, Bryant W, Wade T (2023). The Deepwater Program: Northern Gulf of Mexico Continental Slope Habitat and Benthic Ecology - DgoMB: Macrofauna. Version 1.2. United States Geological Survey. Occurrence dataset. https://ipt-obis.gbif.us/resource?r=dgomb_macrofauna&amp;v=1.2",
+    "citation_id": null,
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY 4.0) License"
+  },
+  {
+    "dataset_id": "80479e14-2730-436d-acaa-b63bdc7dd06f",
+    "title": "World Ocean Database 2009",
+    "url": "https://ipt-obis.gbif.us/resource?r=wod_2009",
+    "citation": "Baranova, O.K, T.D. O'Brien, T.P. Boyer and I.V. Smolyar (2009). Plankton data. Chapter 16 in Boyer, T. P., J. I. Antonov , O. K. Baranova, H. E. Garcia, D. R. Johnson, R. A. Locarnini, A. V. Mishonov, T. D. O'Brien, D. Seidov, I. V. Smolyar, M. M. Zweng, 2009. World Ocean Database 2009. S. Levitus, Ed., NOAA Atlas NESDIS 66, U.S. Gov. Printing Office, Wash., D.C., 216 pp., DVDs",
+    "citation_id": null,
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License"
+  },
+  {
+    "dataset_id": "8f4a1a8f-d7d1-4566-95f3-babcf1bbd8d9",
+    "title": "Florida Keys Reef Visual Census 2004",
+    "url": "https://ipt-obis.gbif.us/resource?r=floridakeysreefvisualcensus2004",
+    "citation": "South Florida Reef Visual Census; https://grunt.sefsc.noaa.gov/rvc_analysis20/samples/index",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "a2c09762-23d3-4322-a910-52bf8a1aa092",
+    "title": "Florida Keys Reef Visual Census 2002",
+    "url": "https://ipt-obis.gbif.us/resource?r=fkrvc2002",
+    "citation": "South Florida Reef Visual Census; https://grunt.sefsc.noaa.gov/rvc_analysis20/samples/index",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "a96e881a-df75-499f-9057-7a2b85604351",
+    "title": "Florida Keys Reef Visual Census 2000",
+    "url": "https://ipt-obis.gbif.us/resource?r=floridakeysreefvisualcensus2000",
+    "citation": "South Florida Reef Visual Census; https://grunt.sefsc.noaa.gov/rvc_analysis20/samples/index",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "bf78a780-0a48-45d6-af11-cf52b7b6ec5f",
+    "title": "SEFSC CAGES Alabama Fish Length Data with CPUE",
+    "url": "https://ipt-obis.gbif.us/resource?r=sefsc_cages_alabama_lengths_cpue_20141103",
+    "citation": null,
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "c0bf85d7-a728-452d-9762-877ad6240a8f",
+    "title": "TPWD HARC Texas Coastal Fisheries Matagorda Bay Trawl",
+    "url": "https://ipt-obis.gbif.us/resource?r=tpwd_harc_texasmatagordabay_trawl_20150130",
+    "citation": null,
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "da0ff4be-c009-483c-9603-c4849b950dc3",
+    "title": "Coral Reef Evaluation and Monitoring Project Florida Keys 2002",
+    "url": "https://ipt-obis.gbif.us/resource?r=coralreefevaluationandmonitoringproject-2002",
+    "citation": "Porter J, Stoessel M (2020). Coral Reef Evaluation and Monitoring Project Florida Keys 2002. United States Geological Survey. Sampling event dataset https://doi.org/10.15468/yz2z45",
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "dcb057b5-c33a-4289-b709-2fc75555fcb0",
+    "title": "TPWD HARC Texas Coastal Fisheries Matagorda Bay Bag Seine",
+    "url": "https://ipt-obis.gbif.us/resource?r=tpwd_harc_texasmatagordabay_bagseine_20150130",
+    "citation": null,
+    "citation_id": null,
+    "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)"
+  },
+  {
+    "dataset_id": "e191604f-fe12-424a-9bc7-98100d969515",
+    "title": "Atlantic and Gulf Rapid Reef Assessment - Fish",
+    "url": "http://ipt.obis.org/nonode/resource?r=agrra_fish",
+    "citation": "Marks, K.W. 2007. “AGRRA Database, version (05/2007).” Available online",
+    "citation_id": null,
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License"
+  }
+]

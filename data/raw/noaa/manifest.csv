@@ -1,0 +1,7 @@
+"file","source_url","bytes","sha256"
+"historical/42001h2000.txt.gz","https://www.ndbc.noaa.gov/data/historical/stdmet/42001h2000.txt.gz","175393","dcb7c493b732e7b7cbe627f329b0e2ddcadaf2d86eba7da72367c8d730b4f4fa"
+"historical/42001h2001.txt.gz","https://www.ndbc.noaa.gov/data/historical/stdmet/42001h2001.txt.gz","176329","e949a3c2f4c826ba18af26aa3937109be1a0d94ce282240a8e888398f52e5e36"
+"historical/42001h2002.txt.gz","https://www.ndbc.noaa.gov/data/historical/stdmet/42001h2002.txt.gz","178348","3ac189473a1fabda16fed87d3ce8ee0c8cb91136ef728f89dddbb95522940d4a"
+"historical/42001h2003.txt.gz","https://www.ndbc.noaa.gov/data/historical/stdmet/42001h2003.txt.gz","167997","d3ab294c79bd874d28692f0f1e9c4c9cba51234398a67d9f49ad727acb0c4c97"
+"historical/42001h2004.txt.gz","https://www.ndbc.noaa.gov/data/historical/stdmet/42001h2004.txt.gz","177206","e503857e64790d9c211aa8fa5c616ed3fcad4c1e70ca7c694f4b367cd14b209f"
+"realtime/42001.txt","https://www.ndbc.noaa.gov/data/realtime2/42001.txt","613068","0846e4a5eab02a4a5673308791219657d6a7ba186936cafd907efa52d7072e08"

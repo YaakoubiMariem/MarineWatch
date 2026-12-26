@@ -1,0 +1,926 @@
+[
+  {
+    "column": "basisOfRecord",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "brackish",
+    "missing": 10,
+    "present": 90,
+    "missing_percent": 10.0
+  },
+  {
+    "column": "class",
+    "missing": 1,
+    "present": 99,
+    "missing_percent": 1.0
+  },
+  {
+    "column": "classid",
+    "missing": 1,
+    "present": 99,
+    "missing_percent": 1.0
+  },
+  {
+    "column": "collectionCode",
+    "missing": 51,
+    "present": 49,
+    "missing_percent": 51.0
+  },
+  {
+    "column": "coordinateUncertaintyInMeters",
+    "missing": 70,
+    "present": 30,
+    "missing_percent": 70.0
+  },
+  {
+    "column": "country",
+    "missing": 33,
+    "present": 67,
+    "missing_percent": 33.0
+  },
+  {
+    "column": "datasetID",
+    "missing": 16,
+    "present": 84,
+    "missing_percent": 16.0
+  },
+  {
+    "column": "datasetName",
+    "missing": 33,
+    "present": 67,
+    "missing_percent": 33.0
+  },
+  {
+    "column": "dateIdentified",
+    "missing": 73,
+    "present": 27,
+    "missing_percent": 73.0
+  },
+  {
+    "column": "date_end",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "date_mid",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "date_start",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "date_year",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "decimalLatitude",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "decimalLongitude",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "eventDate",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "family",
+    "missing": 3,
+    "present": 97,
+    "missing_percent": 3.0
+  },
+  {
+    "column": "familyid",
+    "missing": 3,
+    "present": 97,
+    "missing_percent": 3.0
+  },
+  {
+    "column": "genus",
+    "missing": 3,
+    "present": 97,
+    "missing_percent": 3.0
+  },
+  {
+    "column": "genusid",
+    "missing": 3,
+    "present": 97,
+    "missing_percent": 3.0
+  },
+  {
+    "column": "geodeticDatum",
+    "missing": 28,
+    "present": 72,
+    "missing_percent": 28.0
+  },
+  {
+    "column": "georeferenceProtocol",
+    "missing": 70,
+    "present": 30,
+    "missing_percent": 70.0
+  },
+  {
+    "column": "georeferencedBy",
+    "missing": 75,
+    "present": 25,
+    "missing_percent": 75.0
+  },
+  {
+    "column": "gigaclass",
+    "missing": 27,
+    "present": 73,
+    "missing_percent": 27.0
+  },
+  {
+    "column": "gigaclassid",
+    "missing": 27,
+    "present": 73,
+    "missing_percent": 27.0
+  },
+  {
+    "column": "identifiedBy",
+    "missing": 74,
+    "present": 26,
+    "missing_percent": 74.0
+  },
+  {
+    "column": "individualCount",
+    "missing": 55,
+    "present": 45,
+    "missing_percent": 55.0
+  },
+  {
+    "column": "infraphylum",
+    "missing": 22,
+    "present": 78,
+    "missing_percent": 22.0
+  },
+  {
+    "column": "infraphylumid",
+    "missing": 22,
+    "present": 78,
+    "missing_percent": 22.0
+  },
+  {
+    "column": "institutionCode",
+    "missing": 50,
+    "present": 50,
+    "missing_percent": 50.0
+  },
+  {
+    "column": "kingdom",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "kingdomid",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "locality",
+    "missing": 50,
+    "present": 50,
+    "missing_percent": 50.0
+  },
+  {
+    "column": "marine",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "modified",
+    "missing": 21,
+    "present": 79,
+    "missing_percent": 21.0
+  },
+  {
+    "column": "occurrenceID",
+    "missing": 10,
+    "present": 90,
+    "missing_percent": 10.0
+  },
+  {
+    "column": "occurrenceRemarks",
+    "missing": 56,
+    "present": 44,
+    "missing_percent": 56.0
+  },
+  {
+    "column": "occurrenceStatus",
+    "missing": 10,
+    "present": 90,
+    "missing_percent": 10.0
+  },
+  {
+    "column": "order",
+    "missing": 4,
+    "present": 96,
+    "missing_percent": 4.0
+  },
+  {
+    "column": "orderid",
+    "missing": 4,
+    "present": 96,
+    "missing_percent": 4.0
+  },
+  {
+    "column": "ownerInstitutionCode",
+    "missing": 29,
+    "present": 71,
+    "missing_percent": 29.0
+  },
+  {
+    "column": "parvphylum",
+    "missing": 26,
+    "present": 74,
+    "missing_percent": 26.0
+  },
+  {
+    "column": "parvphylumid",
+    "missing": 26,
+    "present": 74,
+    "missing_percent": 26.0
+  },
+  {
+    "column": "phylum",
+    "missing": 1,
+    "present": 99,
+    "missing_percent": 1.0
+  },
+  {
+    "column": "phylumid",
+    "missing": 1,
+    "present": 99,
+    "missing_percent": 1.0
+  },
+  {
+    "column": "recordedBy",
+    "missing": 72,
+    "present": 28,
+    "missing_percent": 72.0
+  },
+  {
+    "column": "samplingEffort",
+    "missing": 34,
+    "present": 66,
+    "missing_percent": 34.0
+  },
+  {
+    "column": "samplingProtocol",
+    "missing": 29,
+    "present": 71,
+    "missing_percent": 29.0
+  },
+  {
+    "column": "scientificName",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "species",
+    "missing": 6,
+    "present": 94,
+    "missing_percent": 6.0
+  },
+  {
+    "column": "speciesid",
+    "missing": 6,
+    "present": 94,
+    "missing_percent": 6.0
+  },
+  {
+    "column": "specificEpithet",
+    "missing": 65,
+    "present": 35,
+    "missing_percent": 65.0
+  },
+  {
+    "column": "stateProvince",
+    "missing": 32,
+    "present": 68,
+    "missing_percent": 32.0
+  },
+  {
+    "column": "subphylum",
+    "missing": 9,
+    "present": 91,
+    "missing_percent": 9.0
+  },
+  {
+    "column": "subphylumid",
+    "missing": 9,
+    "present": 91,
+    "missing_percent": 9.0
+  },
+  {
+    "column": "superclass",
+    "missing": 17,
+    "present": 83,
+    "missing_percent": 17.0
+  },
+  {
+    "column": "superclassid",
+    "missing": 17,
+    "present": 83,
+    "missing_percent": 17.0
+  },
+  {
+    "column": "taxonRank",
+    "missing": 16,
+    "present": 84,
+    "missing_percent": 16.0
+  },
+  {
+    "column": "unaccepted",
+    "missing": 93,
+    "present": 7,
+    "missing_percent": 93.0
+  },
+  {
+    "column": "vernacularName",
+    "missing": 66,
+    "present": 34,
+    "missing_percent": 66.0
+  },
+  {
+    "column": "waterBody",
+    "missing": 32,
+    "present": 68,
+    "missing_percent": 32.0
+  },
+  {
+    "column": "id",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "dataset_id",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "node_id",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "dropped",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "absence",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "originalScientificName",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "aphiaID",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "flags",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "bathymetry",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "shoredistance",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "sst",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "sss",
+    "missing": 0,
+    "present": 100,
+    "missing_percent": 0.0
+  },
+  {
+    "column": "depth",
+    "missing": 28,
+    "present": 72,
+    "missing_percent": 28.0
+  },
+  {
+    "column": "eventID",
+    "missing": 58,
+    "present": 42,
+    "missing_percent": 58.0
+  },
+  {
+    "column": "habitat",
+    "missing": 64,
+    "present": 36,
+    "missing_percent": 64.0
+  },
+  {
+    "column": "license",
+    "missing": 60,
+    "present": 40,
+    "missing_percent": 60.0
+  },
+  {
+    "column": "maximumDepthInMeters",
+    "missing": 28,
+    "present": 72,
+    "missing_percent": 28.0
+  },
+  {
+    "column": "maximumElevationInMeters",
+    "missing": 66,
+    "present": 34,
+    "missing_percent": 66.0
+  },
+  {
+    "column": "minimumDepthInMeters",
+    "missing": 28,
+    "present": 72,
+    "missing_percent": 28.0
+  },
+  {
+    "column": "minimumElevationInMeters",
+    "missing": 66,
+    "present": 34,
+    "missing_percent": 66.0
+  },
+  {
+    "column": "references",
+    "missing": 66,
+    "present": 34,
+    "missing_percent": 66.0
+  },
+  {
+    "column": "scientificNameAuthorship",
+    "missing": 49,
+    "present": 51,
+    "missing_percent": 49.0
+  },
+  {
+    "column": "scientificNameID",
+    "missing": 28,
+    "present": 72,
+    "missing_percent": 28.0
+  },
+  {
+    "column": "subfamily",
+    "missing": 73,
+    "present": 27,
+    "missing_percent": 73.0
+  },
+  {
+    "column": "subfamilyid",
+    "missing": 73,
+    "present": 27,
+    "missing_percent": 73.0
+  },
+  {
+    "column": "category",
+    "missing": 95,
+    "present": 5,
+    "missing_percent": 95.0
+  },
+  {
+    "column": "bibliographicCitation",
+    "missing": 93,
+    "present": 7,
+    "missing_percent": 93.0
+  },
+  {
+    "column": "catalogNumber",
+    "missing": 92,
+    "present": 8,
+    "missing_percent": 92.0
+  },
+  {
+    "column": "day",
+    "missing": 92,
+    "present": 8,
+    "missing_percent": 92.0
+  },
+  {
+    "column": "infraclass",
+    "missing": 97,
+    "present": 3,
+    "missing_percent": 97.0
+  },
+  {
+    "column": "infraclassid",
+    "missing": 97,
+    "present": 3,
+    "missing_percent": 97.0
+  },
+  {
+    "column": "month",
+    "missing": 92,
+    "present": 8,
+    "missing_percent": 92.0
+  },
+  {
+    "column": "subclass",
+    "missing": 80,
+    "present": 20,
+    "missing_percent": 80.0
+  },
+  {
+    "column": "subclassid",
+    "missing": 80,
+    "present": 20,
+    "missing_percent": 80.0
+  },
+  {
+    "column": "superdomain",
+    "missing": 90,
+    "present": 10,
+    "missing_percent": 90.0
+  },
+  {
+    "column": "superdomainid",
+    "missing": 90,
+    "present": 10,
+    "missing_percent": 90.0
+  },
+  {
+    "column": "year",
+    "missing": 91,
+    "present": 9,
+    "missing_percent": 91.0
+  },
+  {
+    "column": "wrims",
+    "missing": 86,
+    "present": 14,
+    "missing_percent": 86.0
+  },
+  {
+    "column": "verbatimEventDate",
+    "missing": 95,
+    "present": 5,
+    "missing_percent": 95.0
+  },
+  {
+    "column": "infraorder",
+    "missing": 95,
+    "present": 5,
+    "missing_percent": 95.0
+  },
+  {
+    "column": "infraorderid",
+    "missing": 95,
+    "present": 5,
+    "missing_percent": 95.0
+  },
+  {
+    "column": "parvorder",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "parvorderid",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "suborder",
+    "missing": 82,
+    "present": 18,
+    "missing_percent": 82.0
+  },
+  {
+    "column": "suborderid",
+    "missing": 82,
+    "present": 18,
+    "missing_percent": 82.0
+  },
+  {
+    "column": "superfamily",
+    "missing": 87,
+    "present": 13,
+    "missing_percent": 87.0
+  },
+  {
+    "column": "superfamilyid",
+    "missing": 87,
+    "present": 13,
+    "missing_percent": 87.0
+  },
+  {
+    "column": "superorder",
+    "missing": 89,
+    "present": 11,
+    "missing_percent": 89.0
+  },
+  {
+    "column": "superorderid",
+    "missing": 89,
+    "present": 11,
+    "missing_percent": 89.0
+  },
+  {
+    "column": "coordinatePrecision",
+    "missing": 93,
+    "present": 7,
+    "missing_percent": 93.0
+  },
+  {
+    "column": "verbatimCoordinates",
+    "missing": 95,
+    "present": 5,
+    "missing_percent": 95.0
+  },
+  {
+    "column": "materialSampleID",
+    "missing": 84,
+    "present": 16,
+    "missing_percent": 84.0
+  },
+  {
+    "column": "taxonRemarks",
+    "missing": 93,
+    "present": 7,
+    "missing_percent": 93.0
+  },
+  {
+    "column": "type",
+    "missing": 89,
+    "present": 11,
+    "missing_percent": 89.0
+  },
+  {
+    "column": "subgenus",
+    "missing": 97,
+    "present": 3,
+    "missing_percent": 97.0
+  },
+  {
+    "column": "subgenusid",
+    "missing": 97,
+    "present": 3,
+    "missing_percent": 97.0
+  },
+  {
+    "column": "tribe",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "tribeid",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "verbatimIdentification",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "verbatimSRS",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "acceptedNameUsage",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "acceptedNameUsageID",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "associatedReferences",
+    "missing": 97,
+    "present": 3,
+    "missing_percent": 97.0
+  },
+  {
+    "column": "language",
+    "missing": 96,
+    "present": 4,
+    "missing_percent": 96.0
+  },
+  {
+    "column": "organismQuantity",
+    "missing": 94,
+    "present": 6,
+    "missing_percent": 94.0
+  },
+  {
+    "column": "organismQuantityType",
+    "missing": 94,
+    "present": 6,
+    "missing_percent": 94.0
+  },
+  {
+    "column": "sampleSizeUnit",
+    "missing": 96,
+    "present": 4,
+    "missing_percent": 96.0
+  },
+  {
+    "column": "sampleSizeValue",
+    "missing": 96,
+    "present": 4,
+    "missing_percent": 96.0
+  },
+  {
+    "column": "taxonomicStatus",
+    "missing": 96,
+    "present": 4,
+    "missing_percent": 96.0
+  },
+  {
+    "column": "countryCode",
+    "missing": 96,
+    "present": 4,
+    "missing_percent": 96.0
+  },
+  {
+    "column": "section",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "sectionid",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "subsection",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "subsectionid",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "hab",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "infrakingdom",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "infrakingdomid",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "subkingdom",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "subkingdomid",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "eventTime",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "footprintWKT",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "georeferencedDate",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "identificationRemarks",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "megaclass",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "megaclassid",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "nomenclaturalCode",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "recordNumber",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "rightsHolder",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "lifeStage",
+    "missing": 98,
+    "present": 2,
+    "missing_percent": 98.0
+  },
+  {
+    "column": "organismID",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "organismRemarks",
+    "missing": 99,
+    "present": 1,
+    "missing_percent": 99.0
+  },
+  {
+    "column": "sex",
+    "missing": 97,
+    "present": 3,
+    "missing_percent": 97.0
+  }
+]

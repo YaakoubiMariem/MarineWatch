@@ -1,0 +1,367 @@
+name: marinewatch-coldstart
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    environment:
+      CLUSTER_NAME: marinewatch-coldstart
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      HDFS_CONF_dfs_replication: 1
+    ports:
+      - "29870:9870"
+      - "29000:9000"
+    volumes:
+      - hdfs_namenode:/hadoop/dfs/name
+      - ./data:/opt/marinewatch/data
+      - ./tmp/cold-start-tmp:/opt/marinewatch/tmp
+      - ./jobs:/opt/marinewatch/jobs:ro
+    networks: [mw]
+    mem_limit: 1024m
+    restart: unless-stopped
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    depends_on: [namenode]
+    environment:
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      HDFS_CONF_dfs_replication: 1
+      SERVICE_PRECONDITION: "namenode:9870"
+    ports:
+      - "29864:9864"
+    volumes:
+      - hdfs_datanode:/hadoop/dfs/data
+      - ./data:/opt/marinewatch/data
+    networks: [mw]
+    mem_limit: 1024m
+    restart: unless-stopped
+
+  resourcemanager:
+    profiles: [mapreduce]
+    image: bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8
+    depends_on: [namenode]
+    environment:
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      YARN_CONF_yarn_resourcemanager_hostname: resourcemanager
+      SERVICE_PRECONDITION: "namenode:9000 namenode:9870"
+    volumes:
+      - ./config/yarn-site.xml:/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/etc/hadoop/mapred-site.xml:ro
+      - ./jobs:/opt/marinewatch/jobs:ro
+    ports:
+      - "28088:8088"
+    networks: [mw]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://resourcemanager:8088/ws/v1/cluster/info >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  nodemanager:
+    profiles: [mapreduce]
+    image: marinewatch-coldstart-nodemanager:2.0.0-hadoop3.2.1-java8-python
+    build: ./services/nodemanager
+    depends_on: [resourcemanager]
+    environment:
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      YARN_CONF_yarn_resourcemanager_hostname: resourcemanager
+      YARN_CONF_yarn_nodemanager_aux-services: mapreduce_shuffle
+      YARN_CONF_yarn_nodemanager_resource_memory_mb: 1024
+      SERVICE_PRECONDITION: "resourcemanager:8088"
+    volumes:
+      - ./config/yarn-site.xml:/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/etc/hadoop/mapred-site.xml:ro
+      - ./jobs:/opt/marinewatch/jobs:ro
+      - ./data:/opt/marinewatch/data:ro
+    ports:
+      - "28042:8042"
+    networks: [mw]
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  historyserver:
+    profiles: [mapreduce]
+    image: bde2020/hadoop-historyserver:2.0.0-hadoop3.2.1-java8
+    depends_on: [namenode]
+    environment:
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      SERVICE_PRECONDITION: "namenode:9000 namenode:9870"
+    ports:
+      - "28188:8188"
+    volumes:
+      - mapreduce_history:/hadoop/yarn/timeline
+      - ./config/yarn-site.xml:/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/etc/hadoop/mapred-site.xml:ro
+    networks: [mw]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  metastore-db:
+    profiles: [batch, streaming]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: metastore
+      POSTGRES_USER: hive
+      POSTGRES_PASSWORD: ${HIVE_DB_PASSWORD:-marinewatch_local_only}
+    volumes:
+      - metastore_db:/var/lib/postgresql/data
+    networks: [mw]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hive -d metastore"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  hive-metastore:
+    profiles: [batch, streaming]
+    image: marinewatch-coldstart-hive:4.0.0-pg
+    build: ./services/hive
+    depends_on:
+      metastore-db:
+        condition: service_healthy
+    environment:
+      SERVICE_NAME: metastore
+      DB_DRIVER: postgres
+      SERVICE_OPTS: "-Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver -Djavax.jdo.option.ConnectionURL=jdbc:postgresql://metastore-db:5432/metastore -Djavax.jdo.option.ConnectionUserName=hive -Djavax.jdo.option.ConnectionPassword=${HIVE_DB_PASSWORD:-marinewatch_local_only}"
+    ports:
+      - "29083:9083"
+    volumes:
+      - ./data:/opt/marinewatch/data
+      - ./tmp/cold-start-warehouse:/opt/hive/data/warehouse
+    networks: [mw]
+    mem_limit: 1024m
+    restart: unless-stopped
+
+  hive-server:
+    profiles: [batch]
+    image: marinewatch-coldstart-hive:4.0.0-pg
+    build: ./services/hive
+    depends_on: [hive-metastore]
+    environment:
+      SERVICE_NAME: hiveserver2
+      HIVE_METASTORE_URI: thrift://hive-metastore:9083
+      SERVICE_OPTS: "-Dhive.metastore.uris=thrift://hive-metastore:9083"
+      IS_RESUME: "true"
+    ports:
+      - "21000:10000"
+      - "21002:10002"
+    volumes:
+      - ./data:/opt/marinewatch/data
+      - ./tmp/cold-start-warehouse:/opt/hive/data/warehouse
+    networks: [mw]
+    mem_limit: 1024m
+    restart: unless-stopped
+
+  spark-master:
+    image: apache/spark:3.5.3-python3
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+    ports:
+      - "27077:7077"
+      - "28080:8080"
+    volumes:
+      - ./data:/opt/marinewatch/data
+      - ./tmp/cold-start-warehouse:/opt/marinewatch/warehouse
+      - ./jobs:/opt/marinewatch/jobs
+      - ./reports:/opt/marinewatch/reports
+      - ./tests:/opt/marinewatch/tests:ro
+    networks: [mw]
+    mem_limit: 768m
+    restart: unless-stopped
+
+  spark-worker:
+    image: apache/spark:3.5.3-python3
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--cores", "2", "--memory", "2g"]
+    depends_on: [spark-master]
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+    ports:
+      - "28081:8081"
+    volumes:
+      - ./data:/opt/marinewatch/data
+      - ./tmp/cold-start-warehouse:/opt/marinewatch/warehouse
+      - ./jobs:/opt/marinewatch/jobs
+    networks: [mw]
+    mem_limit: 2304m
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: MarineWatchColdStart22
+    ports:
+      - "29092:19092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks: [mw]
+    mem_limit: 768m
+    restart: unless-stopped
+
+  cassandra:
+    image: cassandra:4.1
+    environment:
+      CASSANDRA_CLUSTER_NAME: marinewatch-coldstart
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "29042:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    networks: [mw]
+    mem_limit: 1280m
+    restart: unless-stopped
+
+  api:
+    build: ./services/api
+    depends_on: [kafka, cassandra]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CASSANDRA_HOSTS: cassandra
+      DATA_ROOT: /opt/marinewatch/data
+    ports:
+      - "28001:8000"
+    volumes:
+      - ./data:/opt/marinewatch/data:ro
+      - ./reports:/opt/marinewatch/reports:ro
+      - ./tmp/cold-start-state:/opt/marinewatch/state:ro
+      - ./tests:/opt/marinewatch/tests:ro
+    networks: [mw]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  noaa-producer:
+    profiles: [streaming]
+    build: ./services/api
+    command: ["python", "/app/noaa_producer.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      NOAA_URL: https://www.ndbc.noaa.gov/data/realtime2/42001.txt
+      POLL_SECONDS: "300"
+      MARINEWATCH_STATE_DIR: /opt/marinewatch/state
+    depends_on: [kafka]
+    volumes:
+      - ./tmp/cold-start-state:/opt/marinewatch/state
+    networks: [mw]
+    restart: unless-stopped
+
+  noaa-consumer:
+    profiles: [streaming]
+    build: ./services/api
+    command: ["python", "/app/noaa_consumer.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CASSANDRA_HOSTS: cassandra
+      KAFKA_TOPIC: noaa-42001-observations
+      MARINEWATCH_STATE_DIR: /opt/marinewatch/state
+    depends_on: [kafka, cassandra]
+    volumes:
+      - ./tmp/cold-start-state:/opt/marinewatch/state
+    networks: [mw]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  noaa-simulator:
+    profiles: [simulation]
+    build: ./services/api
+    command: ["python", "/app/noaa_simulator.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: noaa-42001-simulated
+      SIMULATOR_INTERVAL_SECONDS: "10"
+    depends_on: [kafka]
+    networks: [mw]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  noaa-simulation-consumer:
+    profiles: [simulation]
+    build: ./services/api
+    command: ["python", "/app/noaa_simulation_consumer.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CASSANDRA_HOSTS: cassandra
+      KAFKA_TOPIC: noaa-42001-simulated
+    depends_on: [kafka, cassandra]
+    networks: [mw]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  structured-streaming:
+    profiles: [streaming]
+    image: apache/spark:3.5.3-python3
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - spark://spark-master:7077
+      - --driver-memory
+      - 512m
+      - --executor-memory
+      - 768m
+      - --conf
+      - spark.jars.ivy=/tmp/marinewatch-ivy
+      - --packages
+      - org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.5.2,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+      - /opt/marinewatch/jobs/streaming/noaa_structured_streaming.py
+    depends_on: [spark-master, spark-worker, kafka, hive-metastore, api]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: noaa-42001-observations
+      MARINEWATCH_API_URL: http://api:8000
+      CHECKPOINT_ROOT: hdfs://namenode:9000/warehouse/marinewatch/checkpoints
+      SPARK_LOG_LEVEL: WARN
+    volumes:
+      - ./jobs:/opt/marinewatch/jobs:ro
+      - ./tmp/cold-start-state:/opt/marinewatch/state
+    networks: [mw]
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  dashboard:
+    build: ./services/dashboard
+    depends_on: [api]
+    environment:
+      MARINEWATCH_API_URL: http://api:8000
+    ports:
+      - "28501:8501"
+    networks: [mw]
+    mem_limit: 512m
+    restart: unless-stopped
+
+networks:
+  mw:
+    name: marinewatch-coldstart-net
+
+volumes:
+  hdfs_namenode:
+    name: marinewatch-coldstart_hdfs_namenode
+  hdfs_datanode:
+    name: marinewatch-coldstart_hdfs_datanode
+  mapreduce_history:
+    name: marinewatch-coldstart_mapreduce_history
+  metastore_db:
+    name: marinewatch-coldstart_metastore_db
+  kafka_data:
+    name: marinewatch-coldstart_kafka_data
+  cassandra_data:
+    name: marinewatch-coldstart_cassandra_data
+
+
