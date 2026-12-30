@@ -306,6 +306,70 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
+  simulated-structured-streaming:
+    profiles: [simulation]
+    image: apache/spark:3.5.3-python3
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - spark://spark-master:7077
+      - --driver-memory
+      - 512m
+      - --executor-memory
+      - 768m
+      - --total-executor-cores
+      - "1"
+      - --conf
+      - spark.jars.ivy=/tmp/marinewatch-simulation-ivy
+      - --packages
+      - org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.5.2,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+      - /opt/marinewatch/jobs/streaming/noaa_simulation_structured_streaming.py
+    depends_on: [spark-master, spark-worker, kafka, hive-metastore, api]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: noaa-42001-simulated
+      MARINEWATCH_API_URL: http://api:8000
+      CHECKPOINT_ROOT: hdfs://namenode:9000/warehouse/marinewatch-simulation/checkpoints
+      SPARK_LOG_LEVEL: WARN
+    volumes:
+      - ./jobs:/opt/marinewatch/jobs:ro
+    networks: [mw]
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  sqoop-postgres:
+    profiles: [sqoop]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: obis_metadata
+      POSTGRES_USER: marinewatch
+      POSTGRES_PASSWORD: ${SQOOP_DB_PASSWORD:-marinewatch_sqoop_local_only}
+    volumes:
+      - sqoop_metadata_db:/var/lib/postgresql/data
+      - ./services/sqoop/init:/docker-entrypoint-initdb.d:ro
+    networks: [mw]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marinewatch -d obis_metadata"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  sqoop-client:
+    command: ["sleep", "infinity"]
+    profiles: [sqoop]
+    build: ./services/sqoop
+    depends_on:
+      sqoop-postgres:
+        condition: service_healthy
+    environment:
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      SERVICE_PRECONDITION: "namenode:9000 namenode:9870"
+    networks: [mw]
+    mem_limit: 768m
+    restart: unless-stopped
+
   structured-streaming:
     profiles: [streaming]
     image: apache/spark:3.5.3-python3
@@ -317,6 +381,8 @@ services:
       - 512m
       - --executor-memory
       - 768m
+      - --total-executor-cores
+      - "1"
       - --conf
       - spark.jars.ivy=/tmp/marinewatch-ivy
       - --packages
@@ -335,6 +401,18 @@ services:
     networks: [mw]
     mem_limit: 1536m
     restart: unless-stopped
+
+  frontend:
+    build: ./services/frontend
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      API_UPSTREAM: http://api:8000
+    depends_on:
+      - api
+    ports:
+      - "18502:80"
+    networks: [mw]
 
   dashboard:
     build: ./services/dashboard
@@ -364,4 +442,6 @@ volumes:
     name: marinewatch-codex_kafka_data
   cassandra_data:
     name: marinewatch-codex_cassandra_data
+  sqoop_metadata_db:
+    name: marinewatch_sqoop_metadata
 

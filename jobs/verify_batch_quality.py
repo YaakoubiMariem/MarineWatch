@@ -1,5 +1,5 @@
 """Read-only cold-start assertions for additive curated tables."""
-from pyspark.sql import SparkSession
+from pyspark.sql import SparkSession, functions as F
 
 spark = (SparkSession.builder.appName("MarineWatch cold-start batch assertions")
     .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
@@ -29,4 +29,13 @@ reasons = spark.table("mw.silver.obis_rejected_rows").groupBy("rejection_reason"
 for row in reasons.collect():
     print("OBIS rejected reason={} count={}".format(row.rejection_reason, row["count"]))
 print("NOAA rejected rows={}".format(spark.table("mw.silver.noaa_rejected_rows").count()))
+simulation_table = "mw.simulation.silver_noaa_events"
+if spark.catalog.tableExists(simulation_table):
+    simulated = spark.table(simulation_table)
+    total = simulated.count()
+    unique = simulated.select("event_id").distinct().count()
+    unmarked = simulated.where((F.col("source_type") != "simulation") | (F.col("simulated") != True)).count()
+    if total != unique or unmarked != 0:
+        raise SystemExit("FAIL simulated stream rows={} unique={} unmarked={}".format(total, unique, unmarked))
+    print("PASS isolated simulated Silver rows={} unique_events={} unmarked={}".format(total, unique, unmarked))
 spark.stop()

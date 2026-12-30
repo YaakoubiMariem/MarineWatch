@@ -32,6 +32,8 @@ def render_dashboard():
     windows = get("/api/noaa/window-metrics")
     anomalies = get("/api/noaa/anomalies")
     simulation = get("/api/noaa/simulation")
+    simulation_windows = get("/api/noaa/simulation/windows")
+    simulation_alerts = get("/api/noaa/simulation/alerts")
     st.title("MarineWatch")
     st.caption("Golfe du Mexique · OBIS 2000–2004 · NDBC 42001 · Lakehouse + Lambda · actualisation toutes les 10 s")
     if not summary.get("acquisition"):
@@ -109,6 +111,12 @@ def render_dashboard():
         st.dataframe([{**row, "payload": row.get("payload")} for row in sim_rows], use_container_width=True, hide_index=True)
     else:
         st.info("Aucun événement simulé servi; activez le profil Compose simulation après validation du déploiement.")
+    if simulation_windows.get("rows"):
+        st.subheader("Fenêtres de 30 secondes calculées par Spark Structured Streaming")
+        st.dataframe(pd.DataFrame(simulation_windows["rows"]), use_container_width=True, hide_index=True)
+    if simulation_alerts.get("rows"):
+        st.subheader("Alertes simulées (isolées)")
+        st.dataframe(pd.DataFrame(simulation_alerts["rows"]), use_container_width=True, hide_index=True)
 
 
 render_dashboard()

@@ -2,7 +2,7 @@ const fs = require('fs');
 
 const [source, target] = process.argv.slice(2);
 if (!source || !target) throw new Error('usage: render_academic_report.js source.md target.html');
-const escapeHtml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escapeHtml = value => value.replace(/[‐‑‒–—]/g, '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function inline(value) {
   let html = escapeHtml(value);
   html = html.replace(/`([^`]+)`/g, '<code>$1</code>');

@@ -6,6 +6,18 @@ Projet Big Data éducatif sur la biodiversité et l’environnement marin du gol
 
 538 039 occurrences OBIS, 54 réponses API intactes et sans UUID dupliqué; cinq archives NOAA couvrant 43 798 lignes horaires; instantané NOAA temps réel conservé séparément. Le volume réellement stocké est 1 084 128 465 octets. Le détail est dans [le rapport d’acquisition](reports/data_acquisition_report.md) et [le rapport de qualité](reports/data_quality_report.md). Vingt-neuf datasets OBIS dont les droits ou citations manquent sont recensés dans `reports/obis_dataset_review_required.csv`; ils sont exclus des tables Silver/Gold jusqu’à revue.
 
+## Acquisition depuis un dossier vide
+
+Après installation de Docker Desktop, démarrer le moteur Linux puis ouvrir PowerShell à la racine. Les scripts téléchargent les cinq années de NOAA et la période OBIS configurée dans le manifeste; ils écrivent les bruts sous `data/raw/` et les conservent :
+
+```powershell
+.\scripts\acquire_obis.ps1
+.\scripts\acquire_noaa_archives.ps1
+.\scripts\validate_acquisition.ps1
+```
+
+L’acquisition OBIS complète peut dépasser 100 Mo et demande une connexion réseau. Les fichiers bruts volumineux sont volontairement absents du ZIP. Après validation des fichiers, suivre le démarrage Docker ci-dessous.
+
 ## Démarrage
 
 Pré-requis : Docker Desktop avec moteur Linux actif, au moins 8 Go libres pour les services du projet, Python 3.10+ pour les scripts locaux. Ne pas lancer `docker compose down -v`, `docker volume prune`, ni `docker system prune`; les volumes Docker sont persistants.
@@ -65,8 +77,10 @@ Spark consomme le topic Kafka avec trois checkpoints persistants sous `hdfs://na
 Le tableau de bord Streamlit se réexécute toutes les 10 secondes. Les résultats batch sont lus depuis Cassandra par `/api/dashboard/analytics`; les mesures réelles restent dans le keyspace réel. Pour le parcours de démonstration isolé, activez explicitement le profil `simulation` : le producteur écrit uniquement dans `noaa-42001-simulated`, le consommateur stocke uniquement sous `marinewatch_simulation.noaa_events`, et l’API/dashboard les étiquettent simulation. N’activez pas ce profil dans un test de validation des données scientifiques.
 
 ```powershell
-& $docker compose -p marinewatch --profile simulation up -d --build noaa-simulator noaa-simulation-consumer
+& $docker compose -p marinewatch --profile simulation up -d --build noaa-simulator noaa-simulation-consumer simulated-structured-streaming
 Invoke-RestMethod http://localhost:18001/api/noaa/simulation
+Invoke-RestMethod http://localhost:18001/api/noaa/simulation/windows
+Invoke-RestMethod http://localhost:18001/api/noaa/simulation/alerts
 ```
 
 ## Snapshots Iceberg et test à froid
@@ -81,7 +95,7 @@ Pour le démarrage à froid, générer un Compose séparé : il emploie ses six 
 
 ```powershell
 .\scripts\new_cold_start_compose.ps1
-docker compose -f docker-compose.cold-start.yml -p marinewatch-coldstart config
+.\scripts\run_cold_start_test.ps1
 ```
 
 Le test `scripts/run_cold_start_test.ps1` démarre le projet isolé, mais n’a pas été exécuté dans l’environnement où le CLI Docker est inaccessible. Ne faites pas de `down -v` ou de prune; les volumes de test sont également conservés.
@@ -129,14 +143,20 @@ Sources principales : [OBIS API](https://api.obis.org/v3/occurrence), [manuel OB
 
 ## Préparation de remise
 
-`scripts/package_clean_zip.ps1` construit une archive de remise sans `backup/`, `tp-labs/`, `data/raw/`, `state/`, `tmp/`, `warehouse/`, caches, ni rapports d’audit internes. L’archive conserve les scripts d’acquisition, les sources, un petit échantillon réel et le rapport académique. La création et le contenu du ZIP doivent être vérifiés avant remise.
+`scripts/package_clean_zip.ps1` construit une archive de remise sans `backup/`, `tp-labs/`, `data/raw/`, `state/`, `tmp/`, `warehouse/`, caches, ni rapports d’audit internes. L’archive coldstart actuellement vérifiée est `dist/MarineWatch_submission_20261227_coldstart.zip` (69 entrées, aucune entrée interdite). Elle contient le rapport académique Markdown et `reports/PDF_PENDING.md`; le PDF final reste à régénérer avant la remise.
 
 ## Dossier académique
 
-- Audit de conformité au cahier des charges et aux TP1–TP4 : [reports/audit_final_conformite_marinewatch.md](reports/audit_final_conformite_marinewatch.md).
-- Plan de correction avec niveaux P0–P3 : [reports/plan_correction_marinewatch.md](reports/plan_correction_marinewatch.md).
-- Rapport académique source : [reports/rapport_academique_marinewatch.md](reports/rapport_academique_marinewatch.md). Le script de rendu est `scripts/render_academic_report.ps1`; le PDF présent n’a pas pu être actualisé dans l’environnement courant et ne reflète pas encore l’addendum CDC.
+- Rapport académique source : [reports/rapport_academique_marinewatch.md](reports/rapport_academique_marinewatch.md). La preuve coldstart du 27 décembre est consignée dans le Markdown; le PDF doit être régénéré avant remise pour inclure cette mise à jour.
 - Déroulé de démonstration et questions de soutenance : [reports/demo_soutenance_marinewatch.md](reports/demo_soutenance_marinewatch.md).
-- Validation runtime datée et limites : [reports/final_validation_report.md](reports/final_validation_report.md).
 
+
+
+## Import Sqoop isolé
+
+Le profil `sqoop` ajoute un PostgreSQL séparé pour les métadonnées OBIS et un client Sqoop. Il est inclus dans le test à froid, qui importe dans une base, un répertoire HDFS et une table Iceberg neufs. Ne l’activez pas sur le projet persistant avant validation du test isolé :
+
+Le test froid appelle automatiquement `scripts/run_sqoop_metadata_import.ps1` après le démarrage des services isolés.
+
+La table `mw.bronze.obis_dataset_metadata` alimente `mw.gold.obis_metadata_quality_curated`. Les chaînes de connexion et mots de passe fournis dans Compose sont des valeurs locales de démonstration, à remplacer par des secrets hors dépôt pour un déploiement réel.
 

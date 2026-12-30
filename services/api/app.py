@@ -115,6 +115,94 @@ def noaa_simulation() -> dict[str, Any]:
             cluster.shutdown()
 
 
+@app.post("/internal/simulation/windows")
+def write_simulation_windows(payload: dict[str, Any]) -> dict[str, Any]:
+    rows = payload.get("rows", [])
+    cluster = None
+    try:
+        cluster, session = cassandra_session()
+        session.execute("CREATE KEYSPACE IF NOT EXISTS marinewatch_simulation WITH replication = {'class':'SimpleStrategy','replication_factor':1}")
+        session.execute("CREATE TABLE IF NOT EXISTS marinewatch_simulation.noaa_windows (station_id text, window_start timestamp, window_end timestamp, event_count int, valid_wtmp_count int, mean_wtmp_c double, min_wtmp_c double, max_wtmp_c double, source_type text, PRIMARY KEY ((station_id), window_start))")
+        statement = session.prepare("INSERT INTO marinewatch_simulation.noaa_windows (station_id, window_start, window_end, event_count, valid_wtmp_count, mean_wtmp_c, min_wtmp_c, max_wtmp_c, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        stored = 0
+        for row in rows:
+            if row.get("source_type") != "simulation":
+                raise HTTPException(status_code=400, detail="Simulation windows must be marked source_type=simulation")
+            session.execute(statement, (row["station_id"], parse_timestamp(row["window_start"]), parse_timestamp(row["window_end"]),
+                int(row["event_count"]), int(row["valid_wtmp_count"]), row.get("mean_wtmp_c"),
+                row.get("min_wtmp_c"), row.get("max_wtmp_c"), "simulation"))
+            stored += 1
+        return {"stored": stored, "source_type": "simulation"}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Simulation window serving write failed: {}".format(exc))
+    finally:
+        if cluster is not None:
+            cluster.shutdown()
+
+
+@app.get("/api/noaa/simulation/windows")
+def read_simulation_windows() -> dict[str, Any]:
+    cluster = None
+    try:
+        cluster, session = cassandra_session()
+        rows = session.execute("SELECT station_id, window_start, window_end, event_count, valid_wtmp_count, mean_wtmp_c, min_wtmp_c, max_wtmp_c, source_type FROM marinewatch_simulation.noaa_windows WHERE station_id='42001' LIMIT 200")
+        return {"available": True, "source_type": "simulation", "rows": [
+            {"station_id": r.station_id, "window_start": r.window_start.isoformat(),
+             "window_end": r.window_end.isoformat(), "event_count": r.event_count,
+             "valid_wtmp_count": r.valid_wtmp_count, "mean_wtmp_c": r.mean_wtmp_c,
+             "min_wtmp_c": r.min_wtmp_c, "max_wtmp_c": r.max_wtmp_c, "source_type": r.source_type}
+            for r in rows]}
+    except Exception as exc:
+        return {"available": False, "source_type": "simulation", "detail": str(exc), "rows": []}
+    finally:
+        if cluster is not None:
+            cluster.shutdown()
+
+
+@app.post("/internal/simulation/alerts")
+def write_simulation_alerts(payload: dict[str, Any]) -> dict[str, Any]:
+    rows = payload.get("rows", [])
+    cluster = None
+    try:
+        cluster, session = cassandra_session()
+        session.execute("CREATE KEYSPACE IF NOT EXISTS marinewatch_simulation WITH replication = {'class':'SimpleStrategy','replication_factor':1}")
+        session.execute("CREATE TABLE IF NOT EXISTS marinewatch_simulation.noaa_alerts (event_id text PRIMARY KEY, station_id text, observed_at timestamp, wtmp_c double, alert_type text, source_type text)")
+        statement = session.prepare("INSERT INTO marinewatch_simulation.noaa_alerts (event_id, station_id, observed_at, wtmp_c, alert_type, source_type) VALUES (?, ?, ?, ?, ?, ?)")
+        stored = 0
+        for row in rows:
+            if row.get("source_type") != "simulation":
+                raise HTTPException(status_code=400, detail="Simulation alerts must be marked source_type=simulation")
+            session.execute(statement, (row["event_id"], row["station_id"], parse_timestamp(row["observed_at"]),
+                row.get("wtmp_c"), row["alert_type"], "simulation"))
+            stored += 1
+        return {"stored": stored, "source_type": "simulation"}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Simulation alert serving write failed: {}".format(exc))
+    finally:
+        if cluster is not None:
+            cluster.shutdown()
+
+
+@app.get("/api/noaa/simulation/alerts")
+def read_simulation_alerts() -> dict[str, Any]:
+    cluster = None
+    try:
+        cluster, session = cassandra_session()
+        rows = session.execute("SELECT event_id, station_id, observed_at, wtmp_c, alert_type, source_type FROM marinewatch_simulation.noaa_alerts LIMIT 200")
+        return {"available": True, "source_type": "simulation", "rows": [
+            {"event_id": r.event_id, "station_id": r.station_id, "observed_at": r.observed_at.isoformat(),
+             "wtmp_c": r.wtmp_c, "alert_type": r.alert_type, "source_type": r.source_type} for r in rows]}
+    except Exception as exc:
+        return {"available": False, "source_type": "simulation", "detail": str(exc), "rows": []}
+    finally:
+        if cluster is not None:
+            cluster.shutdown()
+
+
 @app.get("/api/dashboard/analytics")
 def dashboard_analytics() -> dict[str, Any]:
     cluster = None
@@ -190,7 +278,7 @@ def read_window_metrics() -> dict[str, Any]:
     cluster = None
     try:
         cluster, session = cassandra_session()
-        rows = session.execute("SELECT station_id, window_start, window_end, observation_count, valid_wtmp_count, missing_wtmp_count, mean_wtmp_c, min_wtmp_c, max_wtmp_c FROM marinewatch.noaa_42001_window_metrics WHERE station_id='42001' LIMIT 500")
+        rows = session.execute("SELECT station_id, window_start, window_end, observation_count, valid_wtmp_count, missing_wtmp_count, mean_wtmp_c, min_wtmp_c, max_wtmp_c FROM marinewatch.noaa_42001_window_metrics WHERE station_id='42001' ORDER BY window_start DESC LIMIT 500")
         result = [{"station_id": row.station_id, "window_start": row.window_start.isoformat(),
                    "window_end": row.window_end.isoformat(), "observation_count": row.observation_count,
                    "valid_wtmp_count": row.valid_wtmp_count, "missing_wtmp_count": row.missing_wtmp_count,
@@ -231,12 +319,47 @@ def read_anomalies() -> dict[str, Any]:
     cluster = None
     try:
         cluster, session = cassandra_session()
-        rows = session.execute("SELECT station_id, observation_timestamp, anomaly_type, event_id, temperature, rolling_mean, z_score, detection_timestamp FROM marinewatch.noaa_42001_anomalies WHERE station_id='42001' LIMIT 500")
+        rows = session.execute("SELECT station_id, observation_timestamp, anomaly_type, event_id, temperature, rolling_mean, z_score, detection_timestamp FROM marinewatch.noaa_42001_anomalies WHERE station_id='42001' ORDER BY observation_timestamp DESC LIMIT 500")
         result = [{"station_id": row.station_id, "observation_timestamp": row.observation_timestamp.isoformat(),
                    "anomaly_type": row.anomaly_type, "event_id": row.event_id, "temperature": row.temperature,
                    "rolling_mean": row.rolling_mean, "z_score": row.z_score,
                    "detection_timestamp": row.detection_timestamp.isoformat()} for row in rows]
         return {"available": True, "rows": sorted(result, key=lambda x: x["observation_timestamp"], reverse=True)}
+    except Exception as exc:
+        return {"available": False, "detail": str(exc), "rows": []}
+    finally:
+        if cluster is not None:
+            cluster.shutdown()
+
+
+@app.post("/internal/noaa/historical-anomalies")
+def write_historical_anomalies(payload: dict[str, Any]) -> dict[str, Any]:
+    summary = payload.get("summary")
+    if not isinstance(summary, dict) or summary.get("source_type") != "historical" or summary.get("period") != "2000-2004" or not isinstance(summary.get("rows"), list) or len(summary["rows"]) > 500:
+        raise HTTPException(status_code=400, detail="Invalid historical NOAA summary")
+    cluster = None
+    try:
+        cluster, session = cassandra_session()
+        session.execute("CREATE TABLE IF NOT EXISTS marinewatch.batch_indicators (metric_key text PRIMARY KEY, payload text, updated_at timestamp)")
+        session.execute("INSERT INTO marinewatch.batch_indicators (metric_key, payload, updated_at) VALUES (%s, %s, %s)",
+                        ("noaa:historical-anomalies", json.dumps(summary, default=str, allow_nan=False), datetime.now(timezone.utc)))
+        return {"stored": True, "total": summary.get("total")}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Historical anomaly write failed: {}".format(exc))
+    finally:
+        if cluster is not None:
+            cluster.shutdown()
+
+
+@app.get("/api/noaa/historical-anomalies")
+def read_historical_anomalies() -> dict[str, Any]:
+    cluster = None
+    try:
+        cluster, session = cassandra_session()
+        row = session.execute("SELECT payload, updated_at FROM marinewatch.batch_indicators WHERE metric_key='noaa:historical-anomalies'").one()
+        if row is None:
+            return {"available": False, "detail": "Historical NOAA analysis has not been served yet.", "rows": []}
+        return {**json.loads(row.payload), "available": True, "updated_at": row.updated_at.isoformat()}
     except Exception as exc:
         return {"available": False, "detail": str(exc), "rows": []}
     finally:

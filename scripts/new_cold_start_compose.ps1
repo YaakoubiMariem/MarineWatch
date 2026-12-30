@@ -13,6 +13,7 @@ $content = Get-Content -LiteralPath $source -Raw
 $content = [regex]::Replace($content, '(?m)^name: marinewatch\s*$', 'name: marinewatch-coldstart')
 $content = $content.Replace('marinewatch-net', 'marinewatch-coldstart-net')
 $content = $content.Replace('marinewatch-codex_', 'marinewatch-coldstart_')
+$content = $content.Replace('marinewatch_sqoop_metadata', 'marinewatch-coldstart_sqoop_metadata')
 $content = $content.Replace('marinewatch-codex', 'marinewatch-coldstart')
 $content = $content.Replace('./state:/opt/marinewatch/state', './tmp/cold-start-state:/opt/marinewatch/state')
 $content = $content.Replace('./tmp:/opt/marinewatch/tmp', './tmp/cold-start-tmp:/opt/marinewatch/tmp')

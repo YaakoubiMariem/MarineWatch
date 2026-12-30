@@ -2,6 +2,7 @@
 import json
 import os
 import time
+import uuid
 from datetime import datetime, timezone, timedelta
 
 from kafka import KafkaProducer
@@ -13,10 +14,12 @@ producer = KafkaProducer(bootstrap_servers=bootstrap, acks="all", retries=10,
                          key_serializer=lambda value: value.encode("utf-8"),
                          value_serializer=lambda value: json.dumps(value).encode("utf-8"))
 sequence = 0
+run_id = uuid.uuid4().hex
 while True:
     observed = datetime.now(timezone.utc)
     payload = {
         "source_type": "simulation",
+        "simulation_run_id": run_id,
         "station_id": "42001",
         "timestamp": observed.isoformat().replace("+00:00", "Z"),
         "WTMP": "27.0" if sequence % 6 else "34.0",

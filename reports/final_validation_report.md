@@ -76,7 +76,7 @@ Le client Docker est présent sous `%LOCALAPPDATA%\Programs\DockerDesktop\resour
 
 ## Conformité et limites documentaires
 
-Note de correction documentaire du 26 décembre 2026 : les consignes TP1 à TP4 ont depuis été fournies et examinées. Ce rapport technique, qui atteste l’état fonctionnel MarineWatch, ne constitue pas une validation complète des exercices officiels. Sqoop/PostgreSQL est demandé par le TP2 et demeure non implémenté; il ne faut pas considérer le PostgreSQL du Hive Metastore comme sa source. Les écarts sont détaillés dans [l’audit final](audit_final_conformite_marinewatch.md) et le [plan de correction](plan_correction_marinewatch.md).
+Note de correction documentaire du 26 décembre 2026 : les consignes TP1 à TP4 ont depuis été fournies et examinées. Ce rapport technique ne constitue pas une validation complète de tous les exercices officiels. Le dernier test isolé a depuis réussi l’import Sqoop/PostgreSQL de métadonnées; les exercices TP absents restent des écarts académiques et ne sont pas couverts par ce résultat.
 
 ## Fichiers de suivi
 
@@ -125,8 +125,6 @@ Le producteur avait fait un poll réussi à 20:39:16 UTC avec highwater `2026-12
 
 ### Livrables créés ou actualisés
 
-- `audit_final_conformite_marinewatch.md` : statut par exigence cahier des charges et TP1–TP4, preuves runtime actuelles et limites académiques.
-- `plan_correction_marinewatch.md` : P0–P3 et risques de modifications TP/Kafka.
 - `rapport_academique_marinewatch.md` et `rapport_academique_marinewatch.pdf` : rapport source et PDF de travail de trois pages; rendu des pages contrôlé. Des captures runtime datées restent à intégrer.
 - `demo_soutenance_marinewatch.md` : déroulé, commandes de lecture, Q/R et checklist de captures.
 - `jobs/streaming/noaa_structured_streaming.py` : correction de session de vue temporaire par table, validée par micro-batches observés.
@@ -138,8 +136,67 @@ Le producteur avait fait un poll réussi à 20:39:16 UTC avec highwater `2026-12
 
 ### Diff / périmètre des modifications
 
-Le dossier ne contient pas de dépôt Git exploitable (`git status` indique que le répertoire n’est pas un dépôt), donc aucun diff versionné avec HEAD n’est disponible. Le contrôle a porté sur les fichiers modifiés pendant cette tâche : `README.md`, les rapports d’audit/plan/validation/implémentation/démonstration/rapport académique, `docs/streaming.md`, `docs/testing.md`, `jobs/streaming/noaa_structured_streaming.py`, le script de rendu du PDF et le PDF généré. Le code applicatif modifié se limite à `merge_batch`: source view unique par cible et `session = frame.sparkSession`, puis `session.sql(...)`. Compose, les six volumes, le Cluster ID Kafka, le cluster Cassandra, checkpoints, autres projets et données scientifiques n’ont pas été modifiés.
+Le dossier ne contient pas de dépôt Git exploitable (`git status` indique que le répertoire n’est pas un dépôt), donc aucun diff versionné avec HEAD n’est disponible. Le contrôle a porté sur les fichiers modifiés pendant cette tâche : `README.md`, les rapports de validation/implémentation/démonstration/rapport académique, `docs/streaming.md`, `docs/testing.md`, `jobs/streaming/noaa_structured_streaming.py` et le script de rendu du PDF. Le code applicatif modifié se limite à `merge_batch`: source view unique par cible et `session = frame.sparkSession`, puis `session.sql(...)`. Compose, les six volumes, le Cluster ID Kafka, le cluster Cassandra, checkpoints, autres projets et données scientifiques n’ont pas été modifiés.
 
 ### Résultat final
 
 Le socle est resté actif environ 25 minutes, dont l’exécution de la suite automatisée; RestartCount reste à zéro et les logs post-correctif sont sans exception. Le topic a progressé jusqu’à l’offset 40, le consumer est à jour, et 40 clés uniques figurent dans Bronze/Silver; les checkpoints et Cassandra persistent. Le seuil brut de 100 Mo est dépassé. Le projet **reste incomplet académiquement** : exercices prescrits TP1–TP3 absents, Kafka mono-broker, démo non répétée et captures runtime à intégrer dans le PDF. Le polling du fichier NDBC avait environ 32 minutes de retard sur sa dernière observation. Aucun périmètre scientifique n’a été modifié et aucun ancien conteneur, volume, image ou fichier brut n’a été supprimé.
+
+## Mise à jour de finalisation — 26 décembre 2026
+
+**Travail effectué dans cette session :** correction/simplification de l’expression Gold OBIS fautive dans `jobs/spark_batch.py`; lecture des fichiers locaux convertie en URI `file://` via `Path.as_uri()`; aucun `removeprefix`/`removesuffix` restant; paramétrage Spark adaptatif et taille de partition d’entrée réduite. Le chemin batch conserve les fichiers bruts en Bronze et écrit les transformations Silver/Gold de façon additive. Une voie Sqoop isolée a été ajoutée : base PostgreSQL dédiée, import HDFS, table Bronze Iceberg et indicateur Gold de couverture des métadonnées. Le test à froid inclut ce profil, le simulateur isolé, la vérification Time Travel et la reprise des flux.
+
+**Contrôles exécutés ici :** analyseur PowerShell sur les scripts (`PASS`); `node --check` du convertisseur de rapport (`PASS`); génération du Compose froid effectuée. La commande `scripts/run_cold_start_test.ps1` s’arrête avant toute action Docker car l’accès à `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin\docker.exe` est refusé par Windows. Le test n’a donc créé ni conteneur ni volume et n’a pas écrit dans le projet historique. `py -3` ne trouve pas d’interpréteur Python installé; les jobs Python et la configuration YAML n’ont pas été exécutés.
+
+**Livrables bloqués :** tentative d’export PDF via Word COM également refusée (`E_ACCESSDENIED`); le PDF existant est antérieur aux modifications Markdown et doit être régénéré. Le ZIP de travail contient donc le rapport Markdown et une note `PDF_PENDING.md`, pas le PDF demandé. La voie Sqoop dépend d’un téléchargement d’image et de dépendances réseau lors du build et demeure non validée. Les erreurs de syntaxe et d’intégration potentielles ne peuvent pas être exclues sans un environnement Python/Docker accessible.
+
+**Nettoyage final au 27 décembre :** après le `PASS` coldstart fourni, les dossiers/livrables de laboratoire et d’audit interne seront retirés après vérification de leurs références; les données brutes et les répertoires Docker isolés restent protégés. Les anciens ZIP seront remplacés par une seule archive de remise. Aucun volume, conteneur, image ou fichier brut ne sera supprimé.
+
+## Résultat d’intégration transmis — 27 décembre 2026
+
+L’extrait de console transmis par l’utilisateur confirme que le Compose `marinewatch-coldstart` a passé `config`, que les services ont démarré et que l’API a atteint son étape de préparation. L’export compact a produit 109 lignes; PostgreSQL a confirmé `COPY 109`. Sqoop 1.4.7 a généré `obis_dataset_metadata.jar`, mais l’unique tâche MapReduce locale a échoué avant tout transfert vers HDFS avec `ClassNotFoundException: Class obis_dataset_metadata not found` (0 octet, 0 enregistrement transféré). Le batch Bronze/Silver/Gold suivant n’a donc pas été exécuté.
+
+Le journal contient aussi la suppression manuelle du chemin d’échec sous le HDFS **coldstart** et un `TRUNCATE` dans le PostgreSQL **coldstart**, avant cet essai. Ces opérations rapportées ne concernent pas les volumes historiques MarineWatch. Après l’erreur, la table PostgreSQL a été rechargée par `COPY 109`; elle contient donc les lignes du manifeste et le chemin d’import a pu être partiellement créé.
+
+Correctif local non rejoué : `HADOOP_CLASSPATH=/opt/sqoop/lib/*` dans le service Sqoop et l’appel; le chemin HDFS est désormais unique à chaque essai et PostgreSQL utilise un upsert idempotent. Le test régénère le Compose froid depuis le fichier source avant son exécution. Le prochain essai peut repartir sans supprimer les sorties précédentes. Docker CLI reste inaccessible à l’agent dans sa session; aucun résultat après ce correctif n’est revendiqué.
+
+## Second Sqoop attempt — 27 December 2026
+
+The log supplied for the next cold-start attempt shows that the earlier class-loading failure was replaced by a code-generation error: generated Java contains the invalid escape `"\N"` and `javac` reports 12 `illegal escape character` errors. Sqoop stopped before launching the MapReduce import; no HDFS records were transferred. The cause was reducing the shell argument from the two backslashes required by Sqoop’s Java code generator to one. The script now passes the escaped null marker with two backslashes again. This correction is not yet run. The unique HDFS output path and PostgreSQL upsert allow a retry without deleting old cold-start rows or output paths.
+
+## Troisième essai — Sqoop/Bronze réussi, batch en cours dans la capture
+
+Le journal transmis le 27 décembre confirme `PASS: isolated Sqoop metadata import reached .../sqoop/obis_dataset_metadata and Iceberg Bronze; rows=109`. Le test a ensuite franchi le premier batch et commencé la relance idempotence (`6/8`). La capture s’arrête 41 secondes après le lancement du second Spark batch; elle ne contient ni son code retour ni le verdict final du script. Le test complet reste donc en cours/non confirmé à ce relevé.
+
+## Validation cold-start confirmée — 27 décembre 2026
+
+La nouvelle sortie PowerShell fournie après l’essai complet confirme la fin de `scripts/run_cold_start_test.ps1 -LeaveRunning` avec le verdict final : `PASS: cold-start batch, Cassandra serving, marked simulator, Iceberg snapshots, and checkpoint-preserving restart completed.` Cette preuve remplace le statut « en cours/non confirmé » de l’addendum précédent.
+
+Mesures et assertions visibles dans cette exécution isolée :
+
+| Contrôle | Résultat observé |
+|---|---|
+| Sqoop / OBIS metadata | 109 lignes importées dans HDFS puis Bronze Iceberg; message `PASS` explicite |
+| Bronze OBIS | 54 pages; 54 empreintes distinctes |
+| Bronze NOAA historique | 5 archives; 5 empreintes distinctes |
+| Silver OBIS | 263 175 lignes; 263 175 `obs_id` distincts |
+| Silver NOAA 42001 | 43 798 lignes; 43 798 identifiants d’observation distincts |
+| Rejets NOAA | 2 lignes |
+| Silver simulé | 98 événements distincts avant le contrôle après redémarrage; aucun non marqué |
+| Silver simulé après reprise | 372 événements distincts; aucun non marqué |
+| Iceberg Time Travel | lecture seule réussie; deux snapshots de `263175` lignes, IDs `6456509740945658239` et `3897446590713214102` |
+| Services | Compose affiche les services isolés et le test termine par `PASS` |
+
+Le test a exécuté le même batch deux fois et a relu les tables pour contrôler les clés distinctes. Il a vérifié la présence des deux répertoires de checkpoint HDFS après le redémarrage de Structured Streaming; il n’a supprimé aucun volume. Le test a aussi obtenu le résumé batch par l’API/Cassandra, vérifié l’HTTP 200 du dashboard, puis observé les fenêtres et alertes simulées par l’API. Aucune capture d’écran n’a été jointe à la sortie.
+
+Limites à conserver dans l’interprétation : le script affiche `1/8` à `7/8`, puis `8/9` et `9/9`; sa numérotation est incohérente, même si le verdict final est explicite. Les noms des volumes sont séparés sous `marinewatch-coldstart_*`, mais l’extrait montre que les conteneurs existaient déjà depuis environ une heure. Il ne prouve donc pas qu’ils étaient vierges lors de cette dernière exécution, ni un tout premier démarrage sur des volumes neufs. Le résultat établit un démarrage/essai isolé et les contrôles applicatifs ci-dessus; il ne démontre pas une répétition depuis stockage initial vide. Comme `-LeaveRunning` était fourni, les services coldstart restent démarrés à la fin de la sortie. Aucun Docker CLI n’a été exécuté par l’agent dans cette session; ces mesures proviennent uniquement de la sortie fournie par l’utilisateur.
+
+## Préparation de l’archive après validation coldstart — 27 décembre 2026
+
+La sortie fournie par l’utilisateur pour `scripts/run_cold_start_test.ps1 -LeaveRunning` se termine par PASS. Les mesures consignées dans le rapport académique et le rapport d’implémentation incluent Sqoop 109 lignes, Silver OBIS 263 175 lignes/IDs distincts, Silver NOAA 43 798 lignes/IDs distincts et 2 rejets, simulation marquée 372 événements distincts après reprise, et deux lectures Iceberg Time Travel de 263 175 lignes chacune. La sortie ne prouve pas que les volumes étaient vides au début; elle indique que les services coldstart sont restés démarrés.
+
+L’archive `dist/MarineWatch_submission_20261227_coldstart.zip` a été créée et relue : 69 entrées, 128 266 octets, zéro entrée interdite. Elle inclut `preflight/OBIS_pilot_query.json`, l’échantillon OBIS, les scripts et le rapport académique Markdown. Elle n’inclut pas le PDF, car le fichier PDF du workspace est antérieur aux modifications Markdown et le nouvel export n’a pas abouti; `reports/PDF_PENDING.md` est présent dans l’archive pour le signaler.
+
+Les anciens ZIP de `dist/` ont été retirés après vérification de cette nouvelle archive. Le fichier HTML temporaire créé pour l’aperçu PDF a été retiré; aucun dossier d’état, checkpoint, volume Docker, fichier brut, table ou donnée de service n’a été supprimé. Les dossiers d’audit ciblés et `tp-labs/` avaient déjà été retirés après vérification de la sauvegarde. La sauvegarde hors projet reste présente avec 152 fichiers pour 1 085 808 954 octets.
+
+La livraison demeure incomplète tant que le PDF à jour n’est pas généré et contrôlé. Les données coldstart et les contrôles ci-dessus sont rapportés depuis la sortie fournie par l’utilisateur; aucun nouveau contrôle Docker n’a été réalisé par l’agent.

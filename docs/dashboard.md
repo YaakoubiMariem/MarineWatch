@@ -17,7 +17,7 @@ Le job Spark envoie son résumé à `POST /internal/batch/indicators`; l’API �
 
 ## Simulation isolée
 
-Le profil Compose `simulation` publie uniquement dans `noaa-42001-simulated`; un consommateur dédié vérifie les marqueurs `source_type=simulation` et `simulated=true` puis écrit sous `marinewatch_simulation.noaa_events`. Le dashboard appelle `/api/noaa/simulation` et présente une section distincte. Ces messages ne sont jamais écrits dans le topic scientifique.
+Le profil Compose `simulation` publie uniquement dans `noaa-42001-simulated`. Le consommateur dédié vérifie les marqueurs `source_type=simulation` et `simulated=true`, puis écrit sous `marinewatch_simulation.noaa_events`. Un second Spark Structured Streaming possède des checkpoints isolés et écrit sous `mw.simulation.*`; fenêtres et alertes passent par l’API vers des tables Cassandra distinctes. Le dashboard lit `/api/noaa/simulation`, `/api/noaa/simulation/windows` et `/api/noaa/simulation/alerts`. Ces messages ne sont jamais écrits dans le topic scientifique.
 
 Les nouvelles routes et leur persistance n’ont pas encore été testées en runtime faute d’accès Docker dans la session de modification.
 

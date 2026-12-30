@@ -1,10 +1,12 @@
 # MarineWatch — Plateforme Big Data de surveillance marine
 
-## Rapport de projet (version de travail, 26 décembre 2026)
+## Rapport de projet (mise à jour, 27 décembre 2026)
 
 ### Résumé
 
 MarineWatch rassemble des occurrences de biodiversité marine OBIS dans un polygone maritime du golfe du Mexique entre 2000 et 2004 et des observations de la bouée NDBC 42001. La plateforme associe stockage HDFS, traitement Hadoop MapReduce et Spark, tables Iceberg consultables par Hive, puis un chemin Lambda Kafka / Spark Structured Streaming / Cassandra / API / dashboard. Les manifestes et rapports présents comptabilisent 1 084 128 465 octets de sources brutes réelles. Ce rapport distingue les résultats déjà mesurés des objectifs académiques qui restent à compléter.
+
+Mise à jour du 27 décembre 2026 : la dernière sortie de la suite coldstart finit par `PASS` et confirme Sqoop, le batch, le serving Cassandra via API, le dashboard, le chemin simulé marqué, Iceberg Time Travel et les checkpoints après redémarrage. Les mesures et les limites précises figurent en fin de rapport. La sortie ne prouve pas que les volumes isolés étaient vierges au début de cette dernière exécution.
 
 ### 1. Problématique et objectifs
 
@@ -85,7 +87,7 @@ MarineWatch dispose d’un socle de collecte, de batch et de streaming avec donn
 - OBIS API v3, https://api.obis.org/v3/occurrence ; guide d’accès https://manual.obis.org/access ; guide de citation https://manual.obis.org/citing.
 - NDBC archives standard met, https://www.ndbc.noaa.gov/data/historical/stdmet/ ; temps réel 42001, https://www.ndbc.noaa.gov/data/realtime2/42001.txt ; descriptions des mesures https://www.ndbc.noaa.gov/faq/measdes.shtml.
 - Consignes Big Data de Mariem Zaouali : TP1 https://mariemzaouali.github.io/2024-11-11-bigDataTp1/ ; TP2 https://mariemzaouali.github.io/2026-11-17-bigDataTp2/ ; TP3 https://mariemzaouali.github.io/2026-12-06-bigDataTp3/ ; TP4 https://mariemzaouali.github.io/2025-12-09-bigDataTp4/.
-- Preuves locales : `reports/data_acquisition_report.md`, `reports/data_quality_report.md`, `reports/implementation_report.md`, `reports/docker_rename_migration_report.md` et `reports/final_validation_report.md`.
+- Preuves locales : `reports/data_acquisition_report.md`, `reports/data_quality_report.md`, `reports/implementation_report.md` et `reports/final_validation_report.md`.
 
 ### Addendum de réalisation CDC (26 décembre 2026, 21:55 UTC)
 
@@ -94,3 +96,23 @@ Le batch a été redessiné dans le code de façon additive. Les tables Bronze p
 Le résumé batch doit être écrit directement dans Cassandra par l’API et lu par le dashboard, sans dépendance à l’export JSON manuel. Le simulateur envoie des événements marqués dans un topic distinct et son consommateur les persiste dans un keyspace Cassandra distinct. L’interface a un rafraîchissement configuré à 10 secondes. Des scripts de contrôle read-only pour les snapshots/time travel et le démarrage à froid isolé sont présents.
 
 Ces éléments décrivent l’implémentation du code, pas un résultat expérimental : le CLI Docker n’était pas exécutable dans la session, aucun test Compose/Spark/API/Cassandra n’a tourné, aucun volume ou table existante n’a été modifié et aucun nouveau compte n’a été mesuré. La tentative de régénération avec Edge headless a échoué avant de créer un nouveau PDF; le fichier PDF du workspace reste identique à la sauvegarde et n’inclut pas cet addendum. Les captures indiquées dans la fiche de démonstration restent à prendre lors d’un test réel.
+
+### Addendum de finalisation — 26 décembre 2026
+
+La révision locale a corrigé l’expression Gold OBIS, maintenu les chemins locaux Spark sous forme `file://`, et raccordé une démonstration Sqoop séparée (PostgreSQL de métadonnées → HDFS → Iceberg Bronze → indicateur Gold). La validation est **statique seulement** : PowerShell parser et Node JavaScript check ont réussi. Docker est inaccessible (`E_ACCESSDENIED` au chemin demandé) et Python n’est pas installé; aucun batch, service, YAML ou test à froid n’a été exécuté dans cette session. L’export PDF par Word COM a aussi échoué en accès refusé. Le PDF présent n’est donc pas à jour et aucune capture actuelle n’a été ajoutée. Les chiffres historiques du rapport proviennent des validations datées précédemment et ne constituent pas une preuve d’exécution de ces modifications.
+
+### Échec Sqoop observé et correctif proposé
+
+Le premier test à froid a effectivement démarré les conteneurs et chargé 109 lignes de métadonnées dans PostgreSQL. Sqoop a généré son JAR Java, mais MapReduce n’a pas trouvé la classe d’entrée `obis_dataset_metadata`; aucun enregistrement n’a été importé. Le service ajoute maintenant le JAR généré au `HADOOP_CLASSPATH`; chaque nouvel essai utilise aussi un chemin HDFS distinct et un upsert PostgreSQL pour éviter de supprimer les résultats d’un essai précédent. Ces modifications restent à retester avant de présenter Sqoop comme fonctionnel.
+
+### Second essai Sqoop
+
+Le nouvel essai a échoué pendant la compilation de la classe générée par Sqoop : les marqueurs null `\N` ont été rendus comme l’échappement Java invalide `\N`. Le script a été corrigé pour repasser deux barres obliques à Sqoop; aucune importation MapReduce n’a eu lieu dans cet essai. La correction reste à valider.
+
+### Validation isolée après correction — 27 décembre 2026
+
+La sortie de `scripts/run_cold_start_test.ps1 -LeaveRunning` confirme finalement l’import Sqoop de 109 lignes, les deux exécutions batch, le serving Cassandra contrôlé par l’API, le dashboard HTTP 200, les événements simulés marqués, la lecture Time Travel et la reprise des services Structured Streaming avec checkpoints HDFS présents. Verdict exact du script : `PASS: cold-start batch, Cassandra serving, marked simulator, Iceberg snapshots, and checkpoint-preserving restart completed.`
+
+Les assertions de qualité affichées mesurent 54 pages Bronze OBIS avec 54 empreintes distinctes, cinq archives Bronze NOAA avec cinq empreintes distinctes, 263 175 occurrences Silver OBIS avec autant d’identifiants distincts, et 43 798 mesures Silver NOAA avec autant d’identifiants distincts. Deux lignes NOAA sont rejetées. Le chemin simulé présente 98 événements distincts et aucun événement non marqué avant la reprise, puis 372 événements distincts et aucun non marqué au contrôle suivant. La vérification Iceberg, en lecture seule, retrouve deux snapshots de 263 175 lignes (IDs `6456509740945658239` et `3897446590713214102`).
+
+La preuve a été transmise sous forme de sortie console; aucune capture réelle n’a été fournie. Le test utilise un projet et des noms de volumes coldstart séparés. Comme les conteneurs apparaissent déjà créés depuis environ une heure, l’extrait ne prouve pas que ces volumes étaient vierges lors de ce dernier essai. Le script comporte aussi une numérotation incohérente (`1/8` à `7/8`, puis `8/9` et `9/9`). Le résultat prouve le verdict de la suite et ses assertions, mais ne doit pas être décrit comme une répétition certifiée depuis un stockage initial vide.

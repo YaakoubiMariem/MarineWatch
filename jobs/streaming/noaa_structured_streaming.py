@@ -38,8 +38,8 @@ spark.sparkContext.setLogLevel(os.getenv("SPARK_LOG_LEVEL", "WARN"))
 spark.sql("CREATE NAMESPACE IF NOT EXISTS mw.bronze")
 
 
-def post_json(path: str, rows) -> None:
-    if not rows:
+def post_json(path: str, rows, allow_empty: bool = False) -> None:
+    if not rows and not allow_empty:
         return
     request = urllib.request.Request(
         API_URL.rstrip("/") + path,
@@ -111,12 +111,12 @@ def event_batch(batch, batch_id: int) -> None:
     from anomaly_detection import detect_temperature_anomalies
     history = spark.table("mw.silver.noaa_42001_stream_events")
     keys = events.select("event_id").distinct()
-    current = history.join(keys, "event_id", "inner")
-    alerts = detect_temperature_anomalies(current, low_c=LOW_C, high_c=HIGH_C,
-                                          z_threshold=Z_THRESHOLD, rapid_change_c=RAPID_CHANGE_C)
-    merge_batch(alerts, "mw.gold.noaa_42001_wtmp_anomalies", ["event_id"])
+    # Compute the rolling reference over the full history before selecting new events.
+    alerts = detect_temperature_anomalies(history, low_c=LOW_C, high_c=HIGH_C,
+                                          z_threshold=Z_THRESHOLD, rapid_change_c=RAPID_CHANGE_C).join(keys, "event_id", "inner")
+    merge_batch(alerts, "mw.gold.noaa_42001_wtmp_anomalies_v2", ["event_id"])
     alert_rows = [row.asDict(recursive=True) for row in alerts.collect()]
-    post_json("/internal/noaa/anomalies", alert_rows)
+    post_json("/internal/noaa/anomalies", alert_rows, allow_empty=True)
     print("batch={} silver_events={} alerts={}".format(batch_id, events.count(), len(alert_rows)), flush=True)
 
 

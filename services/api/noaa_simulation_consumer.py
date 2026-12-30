@@ -23,7 +23,7 @@ try:
         if row.get("source_type") != "simulation" or row.get("simulated") is not True:
             raise ValueError("Refusing unmarked or non-simulation payload on simulation topic")
         observed_at = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
-        event_id = "sim:{}:{}".format(row["station_id"], row["sequence"])
+        event_id = "sim:{}:{}:{}".format(row["station_id"], row["simulation_run_id"], row["sequence"])
         session.execute(insert, (event_id, row["station_id"], observed_at, json.dumps(row)))
         consumer.commit()
         print("stored simulated event {}".format(event_id), flush=True)

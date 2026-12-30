@@ -27,6 +27,9 @@ spark = (SparkSession.builder.appName("MarineWatch additive Bronze-Silver-Gold b
     .config("spark.hadoop.fs.defaultFS", "hdfs://namenode:9000")
     .config("spark.hadoop.dfs.replication", "1")
     .config("spark.hadoop.iceberg.engine.hive.enabled", "true")
+    .config("spark.sql.files.maxPartitionBytes", str(16 * 1024 * 1024))
+    .config("spark.sql.shuffle.partitions", "64")
+    .config("spark.sql.adaptive.enabled", "true")
     .config("spark.sql.session.timeZone", "UTC")
     .config("spark.sql.ansi.enabled", "false")
     .enableHiveSupport().getOrCreate())
@@ -37,6 +40,7 @@ for namespace in ("mw.bronze", "mw.silver", "mw.gold"):
 
 def merge_idempotent(frame, table, keys):
     """Create a new table or idempotently upsert rows; never replace a table."""
+    frame = frame.dropDuplicates(keys)  # MERGE fails when two source rows share a key
     if frame.rdd.isEmpty():
         print("No rows for " + table)
         return
@@ -62,14 +66,19 @@ def count_rows(frame):
 
 
 def save_raw_file_bronze(folder, pattern, table, id_column):
-    paths = [p.as_posix() for p in sorted(folder.glob(pattern))]
+    paths = [p.resolve().as_uri() for p in sorted(folder.glob(pattern))]
     if not paths:
         raise FileNotFoundError("No source files matched " + str(folder / pattern))
     raw_files = (spark.read.format("binaryFile").load(paths)
         .select(F.col("path").alias("source_path"), F.col("length").cast("long").alias("source_bytes"),
                 F.col("content").alias("raw_content"), F.sha2("content", 256).alias(id_column),
                 F.current_timestamp().alias("ingested_at")))
-    merge_idempotent(raw_files, table, [id_column])
+    if spark.catalog.tableExists(table):
+        # Raw files never change: append only unseen files instead of rewriting large binaries.
+        known = spark.table(table).select(id_column)
+        raw_files.join(known, id_column, "left_anti").select(*raw_files.columns).writeTo(table).append()
+    else:
+        raw_files.writeTo(table).using("iceberg").create()
     return len(paths)
 
 
@@ -84,7 +93,10 @@ noaa_archive_count = save_raw_file_bronze(DATA / "noaa/historical", "42001h*.txt
 metadata = json.loads(META.read_text(encoding="utf-8"))
 query = json.loads((DATA / "obis/query.json").read_text(encoding="utf-8"))
 geometry = parse_qs(urlparse(query["baseRequestUrl"]).query).get("geometry", [""])[0]
-coordinate_text = geometry.removeprefix("POLYGON((").removesuffix("))")
+prefix, suffix = "POLYGON((", "))"
+if not geometry.startswith(prefix) or not geometry.endswith(suffix):
+    raise ValueError("query.json does not contain the expected OBIS polygon WKT")
+coordinate_text = geometry[len(prefix):-len(suffix)]
 gulf_ring = [(float(pair.split()[0]), float(pair.split()[1])) for pair in coordinate_text.split(",")]
 
 
@@ -105,14 +117,15 @@ def inside_gulf(longitude, latitude):
 
 
 blocked = [str(d["id"]) for d in metadata if not d.get("intellectualrights") or not d.get("citation")]
-page_schema = (spark.read.option("multiLine", True)
-               .json("file://" + str(DATA / "obis/api_pages/page_*.json")).schema)
+schema_file = sorted((DATA / "obis/api_pages").glob("page_*.json"))[0].resolve().as_uri()
+page_schema = spark.read.option("multiLine", True).json(schema_file).schema
 bronze_pages = spark.table("mw.bronze.obis_raw_pages").withColumn(
     "page", F.from_json(F.col("raw_content").cast("string"), page_schema))
 records = bronze_pages.select("source_path", "content_sha256", "ingested_at",
                               F.explode("page.results").alias("record"))
-obis = records.withColumn("raw_record_json", F.to_json("record")).select("source_path", "raw_record_json", "record.*")
-obis = (obis.withColumn("obs_id", F.coalesce(F.col("uuid").cast("string"), F.sha2("raw_record_json", 256)))
+obis = records.withColumn("raw_record_json", F.to_json("record")).select("source_path", "ingested_at", "raw_record_json", "record.*")
+obis = (obis.withColumn("uuid", F.col("id").cast("string"))
+        .withColumn("obs_id", F.coalesce(F.col("uuid"), F.sha2("raw_record_json", 256)))
         .withColumn("obs_year", F.col("date_year").cast("int"))
         .withColumn("latitude", F.col("decimalLatitude").cast("double"))
         .withColumn("longitude", F.col("decimalLongitude").cast("double"))
@@ -132,6 +145,9 @@ obis_rejected = (obis.where(F.col("rejection_reason").isNotNull() | (F.col("dupl
 valid_obis = (obis.where(F.col("rejection_reason").isNull() & (F.col("duplicate_rank") == 1))
               .select("obs_id", "source_path", "uuid", "dataset_id", "scientificName", "obs_year",
                       "latitude", "longitude", "eventDate", "raw_record_json"))
+# Keep only the audit columns: the full record stays in raw_record_json and in Bronze.
+obis_rejected = obis_rejected.select("rejection_id", "rejection_reason", "obs_id", "source_path", "dataset_id",
+                                     "scientificName", "obs_year", "latitude", "longitude", "raw_record_json")
 merge_idempotent(obis_rejected, "mw.silver.obis_rejected_rows", ["rejection_id"])
 merge_idempotent(valid_obis, "mw.silver.obis_occurrences_curated", ["obs_id"])
 
@@ -189,7 +205,7 @@ merge_idempotent(obis_gold, "mw.gold.obis_species_year_curated", ["obs_year", "s
 noaa_gold = (noaa_silver.withColumn("year", F.year("observed_at"))
     .groupBy("year").agg(F.count("*").alias("measurements"), F.avg("wtmp_c").alias("mean_wtmp_c"),
         F.min("wtmp_c").alias("min_wtmp_c"), F.max("wtmp_c").alias("max_wtmp_c"),
-        F.sum(F.when(F.col("wtmp_c").isNull(), 1).otherwise(0)).alias("missing_wtmp_count")))
+        F.sum(F.when(F.col("wtmp_c").isNull(), 1).otherwise(0)).alias("missing_wtmp_count"))
     .withColumn("metric_id", F.col("year").cast("string")))
 merge_idempotent(noaa_gold, "mw.gold.noaa_42001_yearly_curated", ["metric_id"])
 
@@ -200,6 +216,14 @@ for source, frame in (("obis", obis_rejected), ("noaa", noaa_rejected)):
 quality = quality_frames[0].unionByName(quality_frames[1])
 quality = quality.withColumn("quality_id", F.concat_ws("|", "source", "rejection_reason"))
 merge_idempotent(quality, "mw.gold.batch_quality_metrics", ["quality_id"])
+
+# Optional Sqoop-imported dataset metadata contributes a separate Gold quality indicator.
+metadata_quality = None
+if spark.catalog.tableExists("mw.bronze.obis_dataset_metadata"):
+    metadata_quality = (spark.table("mw.bronze.obis_dataset_metadata")
+        .groupBy("has_rights", "has_citation").count()
+        .withColumn("indicator_id", F.concat_ws("|", F.col("has_rights"), F.col("has_citation"))))
+    merge_idempotent(metadata_quality, "mw.gold.obis_metadata_quality_curated", ["indicator_id"])
 
 obis_by_year = [r.asDict(recursive=True) for r in obis_silver.groupBy("obs_year").agg(
     F.count("*").alias("observations"), F.countDistinct("scientificName").alias("species")).orderBy("obs_year").collect()]
@@ -225,6 +249,8 @@ summary = {
                 "reasons": [r.asDict(recursive=True) for r in quality.collect()]},
     "bronze": {"obis_source_pages": obis_page_count, "noaa_source_archives": noaa_archive_count},
 }
+if metadata_quality is not None:
+    summary["obis"]["dataset_metadata_coverage"] = [r.asDict(recursive=True) for r in metadata_quality.collect()]
 request = urllib.request.Request(API_URL + "/internal/batch/indicators",
     data=json.dumps({"summary": summary}, default=str).encode("utf-8"),
     headers={"Content-Type": "application/json"}, method="POST")

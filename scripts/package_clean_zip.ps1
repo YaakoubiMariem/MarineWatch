@@ -27,9 +27,12 @@ try {
       'reports/acquisition_validation.json',
       'reports/data_acquisition_report.md',
       'reports/data_quality_report.md',
+      'reports/obis_dataset_review_required.csv',
+      'reports/obis_dataset_exclusions.md',
       'reports/rapport_academique_marinewatch.md',
       'reports/demo_soutenance_marinewatch.md',
       'preflight/OBIS_pilot_occurrences.csv',
+      'preflight/OBIS_pilot_query.json',
       'data/samples/noaa_42001_2004_sample.txt')) {
     $from = Join-Path $root $relative
     if (-not (Test-Path -LiteralPath $from)) { throw "Required delivery file missing: $relative" }
@@ -47,7 +50,7 @@ try {
   $pending = @'
 # PDF de soutenance à régénérer
 
-Le rapport académique Markdown est inclus, mais le PDF présent dans le workspace n’a pas pu être régénéré dans l’environnement de finalisation. La génération headless Edge a échoué avant de produire un nouveau fichier. Régénérer et contrôler le PDF avec `scripts/render_academic_report.ps1` avant la remise finale.
+ Le rapport académique Markdown est inclus. Le PDF du workspace est antérieur à cette mise à jour et n’a pas été remplacé : la génération automatisée a échoué et l’enregistrement via la boîte d’impression graphique n’a pas abouti. Régénérer et contrôler le PDF avec `scripts/render_academic_report.ps1` avant la remise finale.
 '@
   if (-not $pdfFresh) {
     $pendingPath = Join-Path $stage 'reports\PDF_PENDING.md'
@@ -74,3 +77,4 @@ Le rapport académique Markdown est inclus, mais le PDF présent dans le workspa
     Remove-Item -LiteralPath $stageFull -Recurse -Force
   }
 }
+
